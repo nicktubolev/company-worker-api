@@ -14,6 +14,7 @@ public class CompanyCreateRequest
     [NotFutureDate]
     public DateTime FoundedAt { get; set; }
 
+    [Required]
     [Range(0, int.MaxValue)]
     public int EmployeeCount { get; set; }
 

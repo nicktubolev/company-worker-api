@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using CompanyWorkerApi.Model;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,11 +24,10 @@ public class WorkersController : ControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(PagedResultDto<WorkerResponseDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResultDto<WorkerResponseDto>>> GetAll(
-        [FromQuery][Range(1, int.MaxValue)] int page = 1,
-        [FromQuery][Range(1, 100)] int pageSize = 10,
+        [FromQuery] Contract.WorkerGetAllRequest request,
         CancellationToken ct = default)
     {
-        var result = await _orchestrator.GetAllAsync(page, pageSize, ct);
+        var result = await _orchestrator.GetAllAsync(request.Page, request.PageSize, ct);
         return Ok(result);
     }
 

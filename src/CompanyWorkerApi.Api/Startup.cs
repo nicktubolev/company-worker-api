@@ -33,7 +33,7 @@ public class Startup
         {
             var connectionString = _configuration.GetConnectionString("DefaultConnection")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-                ?? "Server=localhost;Database=companyworker;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;";
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
             services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
         }
 
