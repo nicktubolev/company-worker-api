@@ -12,7 +12,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CompanyResponseDto>> GetById(int id, CancellationToken ct)
     {
-        var result = await _orchestrator.GetByIdAsync(id, ct);
+        var result = await orchestrator.GetByIdAsync(id, ct);
         if (result == null) return NotFound();
         return Ok(result);
     }
@@ -23,7 +23,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
         [FromQuery] Contract.CompanyGetAllRequest request,
         CancellationToken ct = default)
     {
-        var result = await _orchestrator.GetAllAsync(request.Page, request.PageSize, ct);
+        var result = await orchestrator.GetAllAsync(request.Page, request.PageSize, ct);
         return Ok(result);
     }
 
@@ -33,7 +33,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     public async Task<ActionResult<CompanyResponseDto>> Create([FromBody] Contract.CompanyCreateRequest request, CancellationToken ct)
     {
         var dto = CompanyMap.ToCreateDto(request);
-        var result = await _orchestrator.CreateAsync(dto, ct);
+        var result = await orchestrator.CreateAsync(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
@@ -44,7 +44,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     public async Task<ActionResult<CompanyResponseDto>> Update(int id, [FromBody] Contract.CompanyUpdateRequest request, CancellationToken ct)
     {
         var dto = CompanyMap.ToUpdateDto(request);
-        var result = await _orchestrator.UpdateAsync(id, dto, ct);
+        var result = await orchestrator.UpdateAsync(id, dto, ct);
         if (result == null) return NotFound();
         return Ok(result);
     }
@@ -54,7 +54,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var deleted = await _orchestrator.DeleteAsync(id, ct);
+        var deleted = await orchestrator.DeleteAsync(id, ct);
         if (!deleted) return NotFound();
         return NoContent();
     }

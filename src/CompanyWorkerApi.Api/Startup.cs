@@ -1,7 +1,6 @@
 using CompanyWorkerApi.Model;
 using CompanyWorkerApi.Dal;
 using CompanyWorkerApi.Orchestrator.Company;
-using CompanyWorkerApi.Orchestrator.Worker;
 using CompanyWorkerApi.Api.Exception;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,9 +38,7 @@ public class Startup
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
-        services.AddScoped<IWorkerRepository, WorkerRepository>();
         services.AddScoped<ICompanyOrchestrator, CompanyOrchestrator>();
-        services.AddScoped<IWorkerOrchestrator, WorkerOrchestrator>();
     }
 
     public void Configure(WebApplication app)

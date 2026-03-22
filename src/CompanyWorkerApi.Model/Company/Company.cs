@@ -11,6 +11,4 @@ public class Company
     // Soft delete (optional requirement)
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }
-
-    public ICollection<Worker> Workers { get; set; } = new List<Worker>();
 }
