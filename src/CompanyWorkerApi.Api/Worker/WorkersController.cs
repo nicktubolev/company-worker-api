@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CompanyWorkerApi.Api.Worker;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/v1/[controller]")]
 public class WorkersController : ControllerBase
 {
     private readonly IWorkerOrchestrator _orchestrator;
