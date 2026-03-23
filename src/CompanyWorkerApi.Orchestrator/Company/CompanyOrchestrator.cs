@@ -14,10 +14,11 @@ public class CompanyOrchestrator : ICompanyOrchestrator
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<CompanyResponseDto?> GetByIdAsync(int id, CancellationToken ct = default)
+    public async Task<CompanyResponseDto> GetByIdAsync(int id, CancellationToken ct = default)
     {
-        var entity = await _repo.GetByIdAsync(id, ct);
-        return entity == null ? null : MapToResponse(entity);
+        var entity = await _repo.GetByIdAsync(id, ct)
+            ?? throw new EntityNotFound(nameof(Model.Company), id);
+        return MapToResponse(entity);
     }
 
     public async Task<PagedResultDto<CompanyResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, CancellationToken ct = default)
@@ -45,10 +46,10 @@ public class CompanyOrchestrator : ICompanyOrchestrator
         return MapToResponse(entity);
     }
 
-    public async Task<CompanyResponseDto?> UpdateAsync(int id, CompanyUpdateDto dto, CancellationToken ct = default)
+    public async Task<CompanyResponseDto> UpdateAsync(int id, CompanyUpdateDto dto, CancellationToken ct = default)
     {
-        var entity = await _repo.GetByIdAsync(id, ct);
-        if (entity == null) return null;
+        var entity = await _repo.GetByIdAsync(id, ct)
+            ?? throw new EntityNotFound(nameof(Model.Company), id);
         entity.Name = dto.Name;
         entity.FoundedAt = dto.FoundedAt;
         entity.EmployeeCount = dto.EmployeeCount;
@@ -58,12 +59,12 @@ public class CompanyOrchestrator : ICompanyOrchestrator
         return MapToResponse(entity);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
-        if (!await _repo.ExistsAsync(id, ct)) return false;
+        if (!await _repo.ExistsAsync(id, ct))
+            throw new EntityNotFound(nameof(Model.Company), id);
         await _repo.SoftDeleteAsync(id, ct);
         await _unitOfWork.SaveChangesAsync(ct);
-        return true;
     }
 
     private static CompanyResponseDto MapToResponse(Model.Company e) =>

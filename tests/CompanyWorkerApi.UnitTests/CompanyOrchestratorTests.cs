@@ -33,16 +33,14 @@ public class CompanyOrchestratorTests
     }
 
     [Fact]
-    public async Task GetByIdAsync_WhenNotExists_ReturnsNull()
+    public async Task GetByIdAsync_WhenNotExists_ThrowsEntityNotFound()
     {
         var repo = new Mock<ICompanyRepository>();
         repo.Setup(r => r.GetByIdAsync(999, It.IsAny<CancellationToken>())).ReturnsAsync((Model.Company?)null);
         var unitOfWork = new Mock<IUnitOfWork>();
         var sut = new CompanyOrchestrator(repo.Object, unitOfWork.Object);
 
-        var result = await sut.GetByIdAsync(999);
-
-        Assert.Null(result);
+        await Assert.ThrowsAsync<EntityNotFound>(() => sut.GetByIdAsync(999));
     }
 
     [Fact]
@@ -101,7 +99,7 @@ public class CompanyOrchestratorTests
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenNotExists_ReturnsNull()
+    public async Task UpdateAsync_WhenNotExists_ThrowsEntityNotFound()
     {
         var repo = new Mock<ICompanyRepository>();
         repo.Setup(r => r.GetByIdAsync(999, It.IsAny<CancellationToken>())).ReturnsAsync((Model.Company?)null);
@@ -109,13 +107,11 @@ public class CompanyOrchestratorTests
         var sut = new CompanyOrchestrator(repo.Object, unitOfWork.Object);
         var dto = new CompanyUpdateDto("Any", new DateTime(2020, 1, 1), 0, true);
 
-        var result = await sut.UpdateAsync(999, dto);
-
-        Assert.Null(result);
+        await Assert.ThrowsAsync<EntityNotFound>(() => sut.UpdateAsync(999, dto));
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenExists_ReturnsTrueAndCallsSoftDelete()
+    public async Task DeleteAsync_WhenExists_CallsSoftDelete()
     {
         var repo = new Mock<ICompanyRepository>();
         repo.Setup(r => r.ExistsAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -124,23 +120,20 @@ public class CompanyOrchestratorTests
         unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         var sut = new CompanyOrchestrator(repo.Object, unitOfWork.Object);
 
-        var result = await sut.DeleteAsync(1);
+        await sut.DeleteAsync(1);
 
-        Assert.True(result);
         repo.Verify(r => r.SoftDeleteAsync(1, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenNotExists_ReturnsFalse()
+    public async Task DeleteAsync_WhenNotExists_ThrowsEntityNotFound()
     {
         var repo = new Mock<ICompanyRepository>();
         repo.Setup(r => r.ExistsAsync(999, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var unitOfWork = new Mock<IUnitOfWork>();
         var sut = new CompanyOrchestrator(repo.Object, unitOfWork.Object);
 
-        var result = await sut.DeleteAsync(999);
-
-        Assert.False(result);
+        await Assert.ThrowsAsync<EntityNotFound>(() => sut.DeleteAsync(999));
         repo.Verify(r => r.SoftDeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

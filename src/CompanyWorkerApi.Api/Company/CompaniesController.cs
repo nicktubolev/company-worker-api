@@ -13,7 +13,6 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     public async Task<ActionResult<CompanyResponseDto>> GetById(int id, CancellationToken ct)
     {
         var result = await orchestrator.GetByIdAsync(id, ct);
-        if (result == null) return NotFound();
         return Ok(result);
     }
 
@@ -45,7 +44,6 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     {
         var dto = CompanyMap.ToUpdateDto(request);
         var result = await orchestrator.UpdateAsync(id, dto, ct);
-        if (result == null) return NotFound();
         return Ok(result);
     }
 
@@ -54,8 +52,7 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var deleted = await orchestrator.DeleteAsync(id, ct);
-        if (!deleted) return NotFound();
+        await orchestrator.DeleteAsync(id, ct);
         return NoContent();
     }
 }
