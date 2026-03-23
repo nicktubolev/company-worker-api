@@ -48,11 +48,11 @@ public class CompaniesController(ICompanyOrchestrator orchestrator) : Controller
     }
 
     [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    public async Task<ActionResult<int>> Delete(int id, CancellationToken ct)
     {
         await orchestrator.DeleteAsync(id, ct);
-        return NoContent();
+        return Ok(id);
     }
 }
