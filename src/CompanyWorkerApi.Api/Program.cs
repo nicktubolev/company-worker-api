@@ -1,11 +1,15 @@
-using CompanyWorkerApi.Api;
+namespace CompanyWorkerApi.Api;
 
-var builder = WebApplication.CreateBuilder(args);
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        CreateHostBuilder(args).Build().Run();
+    }
 
-var startup = new Startup(builder.Configuration, builder.Environment);
-startup.ConfigureServices(builder.Services);
-
-var app = builder.Build();
-startup.Configure(app);
-
-app.Run();
+    private static IHostBuilder CreateHostBuilder(string[] args)
+    {
+        return Host.CreateDefaultBuilder(args)
+            .ConfigureWebHostDefaults(builder => { builder.UseStartup<Startup>(); });
+    }
+}

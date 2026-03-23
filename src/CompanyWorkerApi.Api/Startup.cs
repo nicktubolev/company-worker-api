@@ -8,13 +8,11 @@ namespace CompanyWorkerApi.Api;
 
 public class Startup
 {
-    private readonly IConfiguration _configuration;
-    private readonly IWebHostEnvironment _environment;
+    protected readonly IConfiguration Configuration;
 
-    public Startup(IConfiguration configuration, IWebHostEnvironment environment)
+    public Startup(IConfiguration configuration)
     {
-        _configuration = configuration;
-        _environment = environment;
+        Configuration = configuration;
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -23,32 +21,30 @@ public class Startup
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
 
-        if (_environment.IsEnvironment("Testing"))
-        {
-            var testCs = _configuration.GetConnectionString("DefaultConnection") ?? "Data Source=integration_test.db";
-            services.AddDbContext<AppDbContext>(options => options.UseSqlite(testCs));
-        }
-        else
-        {
-            var connectionString = _configuration.GetConnectionString("DefaultConnection")
-                ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
-            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-        }
+        ConfigureDatabase(services);
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<ICompanyOrchestrator, CompanyOrchestrator>();
     }
 
-    public void Configure(WebApplication app)
+    public virtual void ConfigureDatabase(IServiceCollection services)
+    {
+        var connectionString = Configuration.GetConnectionString("DefaultConnection")
+            ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+    }
+
+    public void Configure(IApplicationBuilder app)
     {
         app.UseSwagger();
         app.UseSwaggerUI();
 
         app.UseMiddleware<GlobalExceptionMiddleware>();
         app.UseHttpsRedirection();
+        app.UseRouting();
         app.UseAuthorization();
-        app.MapControllers();
+        app.UseEndpoints(endpoints => endpoints.MapControllers());
     }
 }

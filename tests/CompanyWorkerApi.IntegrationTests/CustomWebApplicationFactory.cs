@@ -1,6 +1,8 @@
+using CompanyWorkerApi.Api;
 using CompanyWorkerApi.Dal;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -10,9 +12,15 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
-        var dbPath = Path.Combine(Path.GetTempPath(), $"CompanyWorkerApi_test_{Guid.NewGuid():N}.db");
-        builder.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={dbPath}");
+        builder.ConfigureServices((context, services) =>
+        {
+            var descriptor = services.SingleOrDefault(
+                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+            if (descriptor != null)
+                services.Remove(descriptor);
+
+            new TestStartup(context.Configuration).ConfigureDatabase(services);
+        });
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
