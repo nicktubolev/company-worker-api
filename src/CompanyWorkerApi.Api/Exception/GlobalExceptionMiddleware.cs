@@ -24,7 +24,7 @@ public class GlobalExceptionMiddleware
         catch (EntityNotFound ex)
         {
             _logger.LogWarning(ex, "Entity not found");
-            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+            context.Response.StatusCode = (int)HttpStatusCode.NotFound;
             context.Response.ContentType = "application/json";
             var body = JsonSerializer.Serialize(new { error = ex.Message });
             await context.Response.WriteAsync(body);
