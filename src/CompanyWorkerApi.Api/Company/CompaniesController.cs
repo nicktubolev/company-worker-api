@@ -1,0 +1,58 @@
+using CompanyWorkerApi.Model;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CompanyWorkerApi.Api.Company;
+
+[ApiController]
+[Route("api/v1/[controller]")]
+public class CompaniesController(ICompanyOrchestrator orchestrator) : ControllerBase
+{
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(CompanyResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CompanyResponseDto>> GetById(int id, CancellationToken ct)
+    {
+        var result = await orchestrator.GetByIdAsync(id, ct);
+        return Ok(result);
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResultDto<CompanyResponseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResultDto<CompanyResponseDto>>> GetAll(
+        [FromQuery] Contract.CompanyGetAllRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await orchestrator.GetAllAsync(request.Page, request.PageSize, ct);
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(CompanyResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CompanyResponseDto>> Create([FromBody] Contract.CompanyCreateRequest request, CancellationToken ct)
+    {
+        var dto = CompanyMap.ToCreateDto(request);
+        var result = await orchestrator.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(typeof(CompanyResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CompanyResponseDto>> Update(int id, [FromBody] Contract.CompanyUpdateRequest request, CancellationToken ct)
+    {
+        var dto = CompanyMap.ToUpdateDto(request);
+        var result = await orchestrator.UpdateAsync(id, dto, ct);
+        return Ok(result);
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<int>> Delete(int id, CancellationToken ct)
+    {
+        await orchestrator.DeleteAsync(id, ct);
+        return Ok(id);
+    }
+}
