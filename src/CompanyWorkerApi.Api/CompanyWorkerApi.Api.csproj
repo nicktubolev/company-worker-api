@@ -10,6 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.23" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
@@ -17,5 +18,6 @@
     <ProjectReference Include="..\CompanyWorkerApi.Model\CompanyWorkerApi.Model.csproj" />
     <ProjectReference Include="..\CompanyWorkerApi.Orchestrator\CompanyWorkerApi.Orchestrator.csproj" />
     <ProjectReference Include="..\CompanyWorkerApi.Dal\CompanyWorkerApi.Dal.csproj" />
+    <ProjectReference Include="..\CompanyWorkerApi.Platform\CompanyWorkerApi.Platform.csproj" />
   </ItemGroup>
 </Project>

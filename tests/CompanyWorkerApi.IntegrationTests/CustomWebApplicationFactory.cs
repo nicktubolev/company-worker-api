@@ -1,5 +1,7 @@
+using Azure.Storage.Blobs;
 using CompanyWorkerApi.Api;
 using CompanyWorkerApi.Dal;
+using CompanyWorkerApi.Platform.BlobStorage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +27,13 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(mongoDescriptor);
 
             new TestStartup(context.Configuration).ConfigureDatabase(services);
+
+            foreach (var d in services.Where(x => x.ServiceType == typeof(IBlobStorage)).ToList())
+                services.Remove(d);
+            foreach (var d in services.Where(x => x.ServiceType == typeof(BlobServiceClient)).ToList())
+                services.Remove(d);
+
+            services.AddSingleton<IBlobStorage, InMemoryBlobStorage>();
         });
     }
 

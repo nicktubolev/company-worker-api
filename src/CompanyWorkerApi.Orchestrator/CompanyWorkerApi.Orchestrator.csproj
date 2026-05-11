@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="..\CompanyWorkerApi.Model\CompanyWorkerApi.Model.csproj" />
     <ProjectReference Include="..\CompanyWorkerApi.Dal\CompanyWorkerApi.Dal.csproj" />
+    <ProjectReference Include="..\CompanyWorkerApi.Platform\CompanyWorkerApi.Platform.csproj" />
   </ItemGroup>
 </Project>

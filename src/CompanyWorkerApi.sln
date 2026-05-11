@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -14,6 +14,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyWorkerApi.IntegrationTests", "..\tests\CompanyWorkerApi.IntegrationTests\CompanyWorkerApi.IntegrationTests.csproj", "{E0B1FB36-B100-4C22-AD8F-229186A9DC1E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyWorkerApi.UnitTests", "..\tests\CompanyWorkerApi.UnitTests\CompanyWorkerApi.UnitTests.csproj", "{21EB4C77-0B9B-45AF-A968-9B702F0988E6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyWorkerApi.Platform", "CompanyWorkerApi.Platform\CompanyWorkerApi.Platform.csproj", "{BEBE40BC-287D-4AC6-8882-9839110412AE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,5 +50,9 @@ Global
 		{21EB4C77-0B9B-45AF-A968-9B702F0988E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{21EB4C77-0B9B-45AF-A968-9B702F0988E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{21EB4C77-0B9B-45AF-A968-9B702F0988E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BEBE40BC-287D-4AC6-8882-9839110412AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BEBE40BC-287D-4AC6-8882-9839110412AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BEBE40BC-287D-4AC6-8882-9839110412AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BEBE40BC-287D-4AC6-8882-9839110412AE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

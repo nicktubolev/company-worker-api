@@ -4,6 +4,7 @@ COPY ["src/CompanyWorkerApi.Api/CompanyWorkerApi.Api.csproj", "CompanyWorkerApi.
 COPY ["src/CompanyWorkerApi.Model/CompanyWorkerApi.Model.csproj", "CompanyWorkerApi.Model/"]
 COPY ["src/CompanyWorkerApi.Orchestrator/CompanyWorkerApi.Orchestrator.csproj", "CompanyWorkerApi.Orchestrator/"]
 COPY ["src/CompanyWorkerApi.Dal/CompanyWorkerApi.Dal.csproj", "CompanyWorkerApi.Dal/"]
+COPY ["src/CompanyWorkerApi.Platform/CompanyWorkerApi.Platform.csproj", "CompanyWorkerApi.Platform/"]
 RUN dotnet restore "CompanyWorkerApi.Api/CompanyWorkerApi.Api.csproj"
 COPY src/ .
 WORKDIR "/src/CompanyWorkerApi.Api"

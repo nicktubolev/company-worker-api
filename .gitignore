@@ -67,3 +67,4 @@ ScaffoldingReadMe.txt
 # JetBrains
 *.sln.iml
 .dotnet/
+src/CompanyWorkerApi.Api/appsettings.json

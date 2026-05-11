@@ -29,6 +29,14 @@ public class GlobalExceptionMiddleware
             var body = JsonSerializer.Serialize(new { error = ex.Message });
             await context.Response.WriteAsync(body);
         }
+        catch (EntityConflict ex)
+        {
+            _logger.LogWarning(ex, "Conflict");
+            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+            context.Response.ContentType = "application/json";
+            var body = JsonSerializer.Serialize(new { error = ex.Message });
+            await context.Response.WriteAsync(body);
+        }
         catch (global::System.Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");
