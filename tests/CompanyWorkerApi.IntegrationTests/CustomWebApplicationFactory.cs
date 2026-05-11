@@ -19,6 +19,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             if (descriptor != null)
                 services.Remove(descriptor);
 
+            var mongoDescriptor = services.SingleOrDefault(
+                d => d.ServiceType == typeof(DbContextOptions<MongoDbContext>));
+            if (mongoDescriptor != null)
+                services.Remove(mongoDescriptor);
+
             new TestStartup(context.Configuration).ConfigureDatabase(services);
         });
     }
@@ -29,6 +34,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Database.EnsureCreated();
+        var mongoDb = scope.ServiceProvider.GetRequiredService<MongoDbContext>();
+        mongoDb.Database.EnsureCreated();
         return host;
     }
 }

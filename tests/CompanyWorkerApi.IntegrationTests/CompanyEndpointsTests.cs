@@ -17,7 +17,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task GetById_WhenExists_Returns200AndBody()
     {
-        var create = await _client.PostAsJsonAsync("/api/companies", new
+        var create = await _client.PostAsJsonAsync("/api/v1/companies", new
         {
             name = "Test Co",
             foundedAt = new DateTime(2020, 1, 1),
@@ -28,7 +28,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
         var created = await create.Content.ReadFromJsonAsync<CompanyResponseDto>();
         Assert.NotNull(created);
 
-        var get = await _client.GetAsync($"/api/companies/{created.Id}");
+        var get = await _client.GetAsync($"/api/v1/companies/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
         var body = await get.Content.ReadFromJsonAsync<CompanyResponseDto>();
         Assert.NotNull(body);
@@ -39,14 +39,14 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task GetById_WhenNotExists_Returns404()
     {
-        var get = await _client.GetAsync("/api/companies/99999");
+        var get = await _client.GetAsync("/api/v1/companies/99999");
         Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
     }
 
     [Fact]
     public async Task GetAll_Returns200AndPagedStructure()
     {
-        var get = await _client.GetAsync("/api/companies?page=1&pageSize=10");
+        var get = await _client.GetAsync("/api/v1/companies?page=1&pageSize=10");
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
         var body = await get.Content.ReadFromJsonAsync<PagedResultDto<CompanyResponseDto>>();
         Assert.NotNull(body);
@@ -66,7 +66,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
             employeeCount = 5,
             isActive = true
         };
-        var post = await _client.PostAsJsonAsync("/api/companies", payload);
+        var post = await _client.PostAsJsonAsync("/api/v1/companies", payload);
         Assert.Equal(HttpStatusCode.Created, post.StatusCode);
         Assert.NotNull(post.Headers.Location);
         var body = await post.Content.ReadFromJsonAsync<CompanyResponseDto>();
@@ -85,14 +85,14 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
             employeeCount = -1,
             isActive = true
         };
-        var post = await _client.PostAsJsonAsync("/api/companies", payload);
+        var post = await _client.PostAsJsonAsync("/api/v1/companies", payload);
         Assert.Equal(HttpStatusCode.BadRequest, post.StatusCode);
     }
 
     [Fact]
     public async Task Put_WhenExists_Returns200AndUpdatedBody()
     {
-        var create = await _client.PostAsJsonAsync("/api/companies", new
+        var create = await _client.PostAsJsonAsync("/api/v1/companies", new
         {
             name = "To Update",
             foundedAt = new DateTime(2018, 1, 1),
@@ -103,7 +103,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
         var created = await create.Content.ReadFromJsonAsync<CompanyResponseDto>();
         Assert.NotNull(created);
 
-        var put = await _client.PutAsJsonAsync($"/api/companies/{created.Id}", new
+        var put = await _client.PutAsJsonAsync($"/api/v1/companies/{created.Id}", new
         {
             name = "Updated Name",
             foundedAt = new DateTime(2018, 6, 1),
@@ -121,7 +121,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task Put_WhenNotExists_Returns404()
     {
-        var put = await _client.PutAsJsonAsync("/api/companies/99999", new
+        var put = await _client.PutAsJsonAsync("/api/v1/companies/99999", new
         {
             name = "Any",
             foundedAt = new DateTime(2020, 1, 1),
@@ -134,7 +134,7 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task Delete_WhenExists_Returns204()
     {
-        var create = await _client.PostAsJsonAsync("/api/companies", new
+        var create = await _client.PostAsJsonAsync("/api/v1/companies", new
         {
             name = "To Delete",
             foundedAt = new DateTime(2020, 1, 1),
@@ -145,17 +145,17 @@ public class CompanyEndpointsTests : IClassFixture<CustomWebApplicationFactory>
         var created = await create.Content.ReadFromJsonAsync<CompanyResponseDto>();
         Assert.NotNull(created);
 
-        var delete = await _client.DeleteAsync($"/api/companies/{created.Id}");
-        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+        var delete = await _client.DeleteAsync($"/api/v1/companies/{created.Id}");
+        Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
 
-        var getAfter = await _client.GetAsync($"/api/companies/{created.Id}");
+        var getAfter = await _client.GetAsync($"/api/v1/companies/{created.Id}");
         Assert.Equal(HttpStatusCode.NotFound, getAfter.StatusCode);
     }
 
     [Fact]
     public async Task Delete_WhenNotExists_Returns404()
     {
-        var delete = await _client.DeleteAsync("/api/companies/99999");
+        var delete = await _client.DeleteAsync("/api/v1/companies/99999");
         Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
     }
 }

@@ -4,9 +4,25 @@ namespace CompanyWorkerApi.Dal;
 
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly AppDbContext _db;
+    private readonly AppDbContext? _sqlDb;
+    private readonly MongoDbContext? _mongoDb;
 
-    public UnitOfWork(AppDbContext db) => _db = db;
+    public UnitOfWork(AppDbContext sqlDb, MongoDbContext mongoDb)
+    {
+        _sqlDb = sqlDb;
+        _mongoDb = mongoDb;
+    }
 
-    public Task SaveChangesAsync(CancellationToken ct = default) => _db.SaveChangesAsync(ct);
+    public async Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        if (_sqlDb != null)
+        {
+            await _sqlDb.SaveChangesAsync(ct);
+        }
+
+        if (_mongoDb != null)
+        {
+            await _mongoDb.SaveChangesAsync(ct);
+        }
+    }
 }
