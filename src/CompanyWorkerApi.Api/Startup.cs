@@ -5,6 +5,9 @@ using CompanyWorkerApi.Orchestrator.Company;
 using CompanyWorkerApi.Orchestrator.CorporationGroup;
 using CompanyWorkerApi.Orchestrator.CompanyCorporationGroupLink;
 using CompanyWorkerApi.Platform.BlobStorage;
+using CompanyWorkerApi.Platform.Messaging;
+using CompanyWorkerApi.Api.Statistics;
+using Azure.Messaging.ServiceBus;
 using CompanyWorkerApi.Api.Exception;
 using CompanyWorkerApi.Model.CompanyCorporationGroupLink;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +36,8 @@ public class Startup
 
         RegisterBlobStorage(services);
 
+        RegisterMessaging(services);
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<ICompanyOrchestrator, CompanyOrchestrator>();
@@ -54,6 +59,25 @@ public class Startup
         services.AddSingleton(blobConfiguration);
         services.AddSingleton(_ => new BlobServiceClient(blobConfiguration.ConnectionString));
         services.AddScoped<IBlobStorage, AzureBlobStorage>();
+    }
+
+    protected virtual void RegisterMessaging(IServiceCollection services)
+    {
+        var serviceBusOptions = Configuration.GetSection(AzureServiceBusMessagingOptions.SectionName)
+                .Get<AzureServiceBusMessagingOptions>()
+            ?? new AzureServiceBusMessagingOptions();
+        services.AddSingleton(serviceBusOptions);
+        services.AddSingleton<IEntityMutationStatisticsStore, EntityMutationStatisticsStore>();
+
+        if (string.IsNullOrWhiteSpace(serviceBusOptions.ConnectionString))
+        {
+            services.AddSingleton<IEntityMutationPublisher, InProcessEntityMutationPublisher>();
+            return;
+        }
+
+        services.AddSingleton(_ => new ServiceBusClient(serviceBusOptions.ConnectionString));
+        services.AddSingleton<IEntityMutationPublisher, ServiceBusEntityMutationPublisher>();
+        services.AddHostedService<EntityMutationServiceBusConsumer>();
     }
 
     public virtual void ConfigureDatabase(IServiceCollection services)

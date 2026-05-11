@@ -1,5 +1,6 @@
 using CompanyWorkerApi.Model;
 using CompanyWorkerApi.Dal;
+using CompanyWorkerApi.Platform.Messaging;
 
 namespace CompanyWorkerApi.Orchestrator.Company;
 
@@ -7,11 +8,16 @@ public class CompanyOrchestrator : ICompanyOrchestrator
 {
     private readonly ICompanyRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityMutationPublisher _entityMutationPublisher;
 
-    public CompanyOrchestrator(ICompanyRepository repo, IUnitOfWork unitOfWork)
+    public CompanyOrchestrator(
+        ICompanyRepository repo,
+        IUnitOfWork unitOfWork,
+        IEntityMutationPublisher entityMutationPublisher)
     {
         _repo = repo;
         _unitOfWork = unitOfWork;
+        _entityMutationPublisher = entityMutationPublisher;
     }
 
     public async Task<CompanyResponseDto> GetByIdAsync(int id, CancellationToken ct = default)
@@ -43,6 +49,13 @@ public class CompanyOrchestrator : ICompanyOrchestrator
         };
         entity = await _repo.AddAsync(entity, ct);
         await _unitOfWork.SaveChangesAsync(ct);
+        await _entityMutationPublisher.PublishAsync(
+            new EntityMutationMessage(
+                EntityMutationEntityType.Company,
+                EntityMutationKind.Created,
+                entity.Id.ToString(),
+                DateTime.UtcNow),
+            ct).ConfigureAwait(false);
         return MapToResponse(entity);
     }
 
@@ -56,6 +69,13 @@ public class CompanyOrchestrator : ICompanyOrchestrator
         entity.IsActive = dto.IsActive;
         _repo.Update(entity);
         await _unitOfWork.SaveChangesAsync(ct);
+        await _entityMutationPublisher.PublishAsync(
+            new EntityMutationMessage(
+                EntityMutationEntityType.Company,
+                EntityMutationKind.Updated,
+                entity.Id.ToString(),
+                DateTime.UtcNow),
+            ct).ConfigureAwait(false);
         return MapToResponse(entity);
     }
 

@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\CompanyWorkerApi.Api\CompanyWorkerApi.Api.csproj" />
     <ProjectReference Include="..\..\src\CompanyWorkerApi.Orchestrator\CompanyWorkerApi.Orchestrator.csproj" />
     <ProjectReference Include="..\..\src\CompanyWorkerApi.Model\CompanyWorkerApi.Model.csproj" />
   </ItemGroup>

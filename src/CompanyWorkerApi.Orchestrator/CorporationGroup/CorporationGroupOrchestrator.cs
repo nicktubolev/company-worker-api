@@ -1,8 +1,12 @@
 using CompanyWorkerApi.Model;
+using CompanyWorkerApi.Platform.Messaging;
 
 namespace CompanyWorkerApi.Orchestrator.CorporationGroup;
 
-public class CorporationGroupOrchestrator(ICorporationGroupRepository repo, IUnitOfWork unitOfWork) : ICorporationGroupOrchestrator
+public class CorporationGroupOrchestrator(
+    ICorporationGroupRepository repo,
+    IUnitOfWork unitOfWork,
+    IEntityMutationPublisher entityMutationPublisher) : ICorporationGroupOrchestrator
 {
     public async Task<CorporationGroupResponseDto> GetByIdAsync(string id, CancellationToken ct = default)
     {
@@ -38,6 +42,13 @@ public class CorporationGroupOrchestrator(ICorporationGroupRepository repo, IUni
 
         entity = await repo.AddAsync(entity, ct);
         await unitOfWork.SaveChangesAsync(ct);
+        await entityMutationPublisher.PublishAsync(
+            new EntityMutationMessage(
+                EntityMutationEntityType.CorporationGroup,
+                EntityMutationKind.Created,
+                entity.Id,
+                DateTime.UtcNow),
+            ct).ConfigureAwait(false);
         return MapToResponse(entity);
     }
 
@@ -56,6 +67,13 @@ public class CorporationGroupOrchestrator(ICorporationGroupRepository repo, IUni
 
         repo.Update(entity);
         await unitOfWork.SaveChangesAsync(ct);
+        await entityMutationPublisher.PublishAsync(
+            new EntityMutationMessage(
+                EntityMutationEntityType.CorporationGroup,
+                EntityMutationKind.Updated,
+                entity.Id,
+                DateTime.UtcNow),
+            ct).ConfigureAwait(false);
         return MapToResponse(entity);
     }
 
